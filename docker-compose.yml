@@ -1,0 +1,60 @@
+# Frontend only for now. BE / DB will be added later (see README -> "Connecting BE & DB").
+#
+#   Dev  (hot reload):  docker compose up --build
+#   Prod (built image): docker compose --profile prod up --build web-prod
+
+services:
+  web:
+    build:
+      context: .
+      target: dev
+    container_name: fe-timetable-dev
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://jsonplaceholder.typicode.com}
+      WATCHPACK_POLLING: "true" # file watching inside containers on Windows/macOS
+    volumes:
+      - .:/app
+      - /app/node_modules # keep container's node_modules, don't overwrite with host's
+      - /app/.next
+    networks:
+      - app-network
+
+  web-prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://jsonplaceholder.typicode.com}
+    container_name: fe-timetable-prod
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # ---- Future services (uncomment when BE / DB are ready) ----
+  # api:
+  #   build: ../BE-Timetable
+  #   ports: ["8080:8080"]
+  #   environment:
+  #     DATABASE_URL: postgres://app:app@db:5432/timetable
+  #   depends_on: [db]
+  #   networks: [app-network]
+  #
+  # db:
+  #   image: postgres:17-alpine
+  #   environment:
+  #     POSTGRES_USER: app
+  #     POSTGRES_PASSWORD: app
+  #     POSTGRES_DB: timetable
+  #   volumes: [db-data:/var/lib/postgresql/data]
+  #   networks: [app-network]
+
+networks:
+  app-network:
+
+# volumes:
+#   db-data:
