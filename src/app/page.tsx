@@ -1,5 +1,5 @@
-﻿import { PostsManager } from "@/components/posts-manager";
+import { PostManagement } from "@/components/post-management";
 
 export default function HomePage() {
-  return <PostsManager />;
+  return <PostManagement />;
 }
